@@ -1,0 +1,1501 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOAE · Centro de Mando v12</title>
+<style>
+:root{
+ --paper:#d8c29a;--paper-light:#ead9b5;--paper-dark:#b99b70;
+ --ink:#493522;--line:#9b805b;--gold:#a77b37;
+ --red:#914b3f;--green:#64734e;--blue:#536b78;
+ --shadow:0 3px 12px #50391f30;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--ink);
+ background:
+ radial-gradient(ellipse at 20% 20%,#ead9b5 0%,transparent 55%),
+ radial-gradient(ellipse at 80% 75%,#c6a77a 0%,transparent 55%),
+ repeating-linear-gradient(3deg,#d8c29a 0px,#d8c29a 3px,#d4bd92 4px,#dbc69f 7px);
+ font:14px/1.4 Georgia,"Times New Roman",serif;min-height:100vh;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{
+ border:1px solid var(--line);background:#e5d1a9;padding:7px 10px;
+ border-radius:5px;cursor:pointer;box-shadow:0 1px 2px #4c321d20;
+}
+button:hover{background:#f0dfba}
+button.primary{background:#8c7049;color:#fff4dc;border-color:#735735}
+button.primary:hover{background:#735735}
+button.danger{background:#914b3f;color:#fff0df;border-color:#71372f}
+button.active{background:#795c37;color:#fff0d3;outline:2px solid #b18b50}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{
+ width:100%;padding:7px 8px;border:1px solid #a68b63;
+ border-radius:4px;background:#f0e2c4;color:#493522;
+}
+input[type=checkbox]{width:auto;accent-color:#795c37}
+input[type=color]{height:34px;padding:2px}
+input[type=range]{padding:0}
+header{
+ min-height:62px;padding:8px 15px;display:flex;align-items:center;
+ justify-content:space-between;gap:12px;background:#c3a77b;
+ border-bottom:2px solid #8e7048;box-shadow:var(--shadow);
+ position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+ width:43px;height:43px;display:grid;place-items:center;
+ border:2px solid #76552e;border-radius:50%;color:#50391f;
+ font-weight:bold;font-size:12px;background:#ddc69b;
+ box-shadow:inset 0 0 0 3px #c2a779;
+}
+.brand h1{font-size:17px;margin:0;letter-spacing:.5px}
+.brand small{color:#705638}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+main{max-width:1900px;margin:auto;padding:12px}
+.screen{display:none}.screen.active{display:block}
+.panel{
+ background:#e4d1aa;border:1px solid #a68a60;border-radius:7px;
+ padding:11px;box-shadow:var(--shadow);
+}
+.section-title{
+ margin:0 0 9px;padding-bottom:6px;border-bottom:1px solid #b49a70;
+ color:#73532e;text-transform:uppercase;font-size:11px;letter-spacing:1px;
+}
+.muted{color:#816b4c}.small{font-size:11px;color:#806a4a}
+.field{display:flex;flex-direction:column;gap:4px;margin:7px 0}
+.field label{font-size:12px;color:#765b38}
+.help{font-size:11px;color:#806b4d;margin:5px 0}
+.hidden{display:none!important}
+.dashboard-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;margin-bottom:12px;
+}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+.map-card{
+ background:#e8d8b8;border:1px solid #a68b63;border-radius:7px;
+ padding:13px;box-shadow:var(--shadow);
+}
+.map-card h3{margin:0 0 5px}
+.map-card p{font-size:12px;color:#806a4a}
+.map-card .actions{display:flex;gap:6px;flex-wrap:wrap}
+.editor-top{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ padding:8px 10px;background:#cbb187;border:1px solid #9c8057;
+ border-radius:7px;margin-bottom:10px;
+}
+.editor-title{flex:1;min-width:120px}
+.editor-title strong{font-size:15px}
+.editor-layout{
+ display:grid;grid-template-columns:54px minmax(0,1fr) 310px;
+ gap:10px;align-items:start;
+}
+.tool-rail{
+ background:#c7ad81;border:1px solid #96774c;border-radius:7px;
+ padding:6px;display:flex;flex-direction:column;gap:6px;
+ position:sticky;top:76px;
+}
+.tool-rail button{
+ width:40px;height:40px;padding:2px;font-size:17px;
+ display:grid;place-items:center;
+}
+.tool-rail button span{font-size:8px;line-height:1}
+.map-panel{min-width:0}
+.map-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.board-scroll{
+ overflow:auto;max-height:calc(100vh - 185px);min-height:400px;
+ background:#b49a70;border:2px solid #8d714c;border-radius:5px;
+ padding:12px;box-shadow:inset 0 0 12px #50391f35;
+}
+#stage{position:relative;width:max-content;margin:auto;transform-origin:top left}
+#backgroundImage{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:fill;z-index:1;pointer-events:none;
+}
+#board{display:grid;position:relative;z-index:2;user-select:none}
+.cell{
+ width:27px;height:27px;position:relative;display:grid;place-items:center;
+ border:1px solid #59462e38;background:#A8C77A;cursor:crosshair;
+ overflow:visible;
+}
+.cell:hover{outline:1px solid #fff;z-index:5}
+.cell .coord{
+ position:absolute;left:1px;top:0;font:7px Arial;
+ color:#fff;text-shadow:0 1px 3px #332516;z-index:1;pointer-events:none;
+}
+.cell.forest{background:#347A45}
+.cell.mountain{background:#858B91}
+.cell.water{background:#3B91C9}
+.cell.urban{background:#A66B4F}
+.cell.road{background:#565F68}
+.cell.desert{background:#E6C56F}
+.cell.snow{background:#F1F4F6}
+.cell.clear{background:#A8C77A}
+.unit{
+ width:22px;height:22px;border-radius:4px;border:1px solid #493522;
+ box-shadow:0 1px 4px #33251688;background:#e6d9bd;
+ display:grid;place-items:center;position:relative;z-index:3;overflow:visible;
+}
+.unit img{width:100%;height:100%;object-fit:cover;border-radius:3px}
+.fallback{font:bold 13px Arial;color:#493522}
+.type-badge{
+ position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;
+ border:1px solid #fff;border-radius:50%;background:#493522;color:white;
+ font:9px Arial;display:grid;place-items:center;z-index:5;
+}
+.unit.selected{outline:2px solid #ffdc72;outline-offset:2px}
+#overlay{
+ position:absolute;inset:0;width:100%;height:100%;
+ z-index:4;pointer-events:none;overflow:visible;
+}
+.right-panel{
+ position:sticky;top:76px;max-height:calc(100vh - 90px);
+ overflow:hidden;display:flex;flex-direction:column;
+}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.tabs button{font-size:11px;padding:7px 3px}
+.tab-content{overflow-y:auto;min-height:0;padding-right:3px}
+.tab-page{display:none}.tab-page.active{display:block}
+.tab-page .panel{margin-bottom:8px}
+.list{display:flex;flex-direction:column;gap:5px;max-height:170px;overflow:auto}
+.list-row{
+ display:flex;align-items:center;gap:7px;padding:6px;
+ background:#efe0bf;border:1px solid #c0a77e;border-radius:5px;
+ cursor:pointer;font-size:12px;
+}
+.list-row.selected{border-color:#795c37;background:#dfc89c}
+.list-row img{width:25px;height:25px;object-fit:cover}
+.row-main{flex:1;min-width:0}
+.row-main strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-main small{display:block;font-size:10px;color:#806a4a}
+.layer-row{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:5px 0;border-bottom:1px solid #c3ad87;font-size:12px;
+}
+.layer-row:last-child{border:0}
+.layer-row label{display:flex;align-items:center;gap:7px}
+.legend{display:flex;gap:9px;flex-wrap:wrap;color:#60482c;font-size:11px;margin-top:8px}
+.status{color:#735b3c;font-size:11px;min-height:18px;margin-top:7px}
+.meeting header{display:none}
+.meeting main{max-width:none;padding:5px}
+.meeting .editor-layout{grid-template-columns:0 minmax(0,1fr) 0}
+.meeting .tool-rail,.meeting .right-panel,.meeting .editor-top{display:none}
+.meeting .map-panel{border:0;padding:3px}
+.meeting .board-scroll{max-height:calc(100vh - 35px)}
+#meetingExit{display:none}
+@media(max-width:1000px){
+ .editor-layout{grid-template-columns:46px minmax(0,1fr)}
+ .right-panel{grid-column:1/-1;position:static;max-height:none}
+ .tab-content{overflow:visible}.board-scroll{max-height:65vh}
+}
+@media(max-width:600px){
+ header{position:static;flex-wrap:wrap}
+ main{padding:6px}
+ .editor-layout{grid-template-columns:40px minmax(0,1fr)}
+ .cell{width:22px;height:22px}
+ .board-scroll{min-height:300px;padding:6px}
+ .tool-rail button{width:32px;height:36px}
+ .brand h1{font-size:14px}
+}
+
+/* V12: extensiones integradas en la estética cartográfica original */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{min-height:32px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.feature-card{background:#efe0bf;border:1px solid #c0a77e;border-radius:6px;padding:8px;margin:6px 0}
+.feature-card strong{display:block;font-size:12px}
+.feature-card small{display:block;color:#806a4a;font-size:10px;margin-top:3px;white-space:pre-wrap}
+.feature-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.feature-actions button{font-size:11px;padding:4px 7px}
+.priority-high{border-left:4px solid #914b3f}.priority-medium{border-left:4px solid #a77b37}.priority-low{border-left:4px solid #64734e}
+.badge{display:inline-block;padding:2px 6px;border-radius:10px;background:#d7c49f;font-size:10px;margin-left:4px}
+.toolbar-wrap{display:flex;gap:6px;flex-wrap:wrap}
+.meeting .tabs{display:none}.meeting .tab-content{display:block}.meeting .tab-content .tab-page{display:none}.meeting .tab-content [data-page="meeting"]{display:block}
+.meeting .right-panel{display:flex;position:fixed;right:10px;top:10px;bottom:10px;width:280px;max-height:none;z-index:30;opacity:.96}
+.meeting .meeting-tools{display:block!important}
+.meeting .board-scroll{max-height:calc(100vh - 35px);min-height:calc(100vh - 35px)}
+@media(max-width:1000px){.meeting .right-panel{display:none}.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:1fr}}
+/* V13: modo reunión estable, con tablero visible y controles accesibles */
+body.meeting{overflow:hidden}
+.meeting header{display:none!important}
+.meeting main{max-width:none;width:100%;margin:0;padding:5px}
+.meeting .editor-top,.meeting .tool-rail{display:none!important}
+.meeting .editor-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.meeting .map-panel{display:block!important;width:100%;min-width:0;min-height:calc(100vh - 10px);margin:0;padding:4px;border:0;box-shadow:none}
+.meeting .map-toolbar{padding-right:320px;min-height:30px}
+.meeting .board-scroll{display:block!important;width:100%;height:calc(100vh - 70px);min-height:300px;max-height:none;overflow:auto;background:#b49a70}
+.meeting #stage{margin:0 auto}
+.meeting .legend,.meeting .status{padding-right:320px}
+.meeting .right-panel{display:block!important;position:fixed!important;right:10px!important;top:10px!important;bottom:10px!important;width:300px!important;max-width:calc(100vw - 20px)!important;max-height:none!important;overflow:auto!important;z-index:100!important;opacity:.98}
+.meeting .tabs{display:none!important}
+.meeting .tab-content{display:block!important;overflow:visible!important}
+.meeting .tab-content .tab-page{display:none!important}
+.meeting .tab-content [data-page="meeting"]{display:block!important}
+.meeting .meeting-tools{display:flex!important;gap:6px;flex-wrap:wrap}
+.meeting #meetingStart2{display:none!important}
+.meeting #meetingExitPanel{display:inline-block!important;margin-top:8px}
+#meetingExit{display:none}
+@media(max-width:1000px){
+ .meeting .right-panel{display:block!important;right:8px!important;top:8px!important;bottom:8px!important;width:270px!important;max-width:calc(100vw - 16px)!important}
+ .meeting .map-toolbar{padding-right:0}
+ .meeting .legend,.meeting .status{padding-right:0}
+ .meeting .board-scroll{height:calc(100vh - 65px)}
+}
+@media(max-width:600px){
+ .meeting .right-panel{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:42vh!important}
+ .meeting .map-panel{min-height:calc(100vh - 10px)}
+ .meeting .board-scroll{height:calc(100vh - 60px);min-height:220px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="brand-mark">GOAE</div>
+  <div>
+   <h1>GOAE · Centro de logística</h1>
+   <small>Cartografía y planificación · La Gran Orden Absolutista</small>
+  </div>
+ </div>
+ <div class="toolbar">
+  <button id="homeBtn">⌂ Biblioteca</button>
+  <button id="exportAllBtn">Exportar biblioteca</button>
+  <button id="importBtn">Importar</button>
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+ </div>
+</header>
+
+<main>
+<section id="dashboard" class="screen active">
+ <div class="dashboard-head">
+  <div>
+   <h2 style="margin:0">Biblioteca cartográfica</h2>
+   <div class="muted">Mapas de planificación de la GOAE</div>
+  </div>
+  <button id="newMapBtn" class="primary">＋ Crear mapa</button>
+ </div>
+ <div id="mapCards" class="dashboard-grid"></div>
+</section>
+
+<section id="editor" class="screen">
+ <div class="editor-top">
+  <button id="backBtn">← Biblioteca</button>
+  <div class="editor-title">
+   <strong id="mapTitle">Mapa</strong>
+   <div class="small" id="mapSubtitle"></div>
+  </div>
+  <button id="undoBtn">↶</button>
+  <button id="redoBtn">↷</button>
+  <button id="saveBtn" class="primary">Guardar</button>
+  <button id="exportMapBtn">Exportar</button>
+  <button id="meetingBtn">⛶ Reunión</button>
+  <button id="meetingExit">Salir de reunión</button>
+  <button id="exportPngBtn">PNG</button><button id="reportBtn">Informe</button>
+ </div>
+
+ <div class="editor-layout">
+  <nav class="tool-rail" id="tools" title="Herramientas">
+   <button data-tool="terrain" class="active" title="Terreno">▦<span>Terreno</span></button>
+   <button data-tool="unit" title="Colocar unidad">♟<span>Unidad</span></button>
+   <button data-tool="move" title="Mover unidad">✥<span>Mover</span></button>
+   <button data-tool="route" title="Rutas">➜<span>Rutas</span></button>
+   <button data-tool="zone" title="Zona rectangular">▧<span>Zona</span></button>
+   <button data-tool="freezone" title="Zona libre">✎<span>Libre</span></button>
+   <button data-tool="marker" title="Marcador">⚑<span>Marca</span></button>
+   <button data-tool="erase" title="Borrar">⌫<span>Borrar</span></button>
+  </nav>
+
+  <div class="panel map-panel">
+   <div class="map-toolbar">
+    <span class="small">Coordenadas</span>
+    <select id="coordToggle" style="width:auto">
+     <option value="on">Sí</option><option value="off">No</option>
+    </select>
+    <button id="zoomOut">−</button>
+    <button id="zoomReset">100%</button>
+    <button id="zoomIn">＋</button>
+    <span class="small" id="zoomLabel">100%</span>
+    <span class="small" id="activeToolLabel">Terreno</span>
+   </div>
+   <div class="board-scroll" id="boardScroll">
+    <div id="stage">
+     <img id="backgroundImage" alt="">
+     <div id="board"></div>
+     <svg id="overlay"></svg>
+    </div>
+   </div>
+   <div class="legend" id="legend"></div>
+   <div class="status" id="status">Selecciona una herramienta para comenzar.</div>
+  </div>
+
+  <aside class="panel right-panel">
+   <div class="tabs" id="tabs">
+    <button data-tab="map" class="active">Mapa</button>
+    <button data-tab="units">Unidades</button>
+    <button data-tab="routes">Rutas</button>
+    <button data-tab="layers">Capas</button>
+    <button data-tab="zones">Zonas</button>
+    <button data-tab="history">Historial</button>
+    <button data-tab="orders">Órdenes</button><button data-tab="events">Cronología</button>
+    <button data-tab="personnel">Personal</button><button data-tab="templates">Plantillas</button>
+    <button data-tab="meeting">Reunión</button>
+   </div>
+   <div class="tab-content">
+    <div class="tab-page active" data-page="map">
+     <div class="panel">
+      <h3 class="section-title">Datos del mapa</h3>
+      <div class="field"><label>Nombre</label><input id="editName"></div>
+      <div class="field"><label>Juego / experiencia</label><input id="editGame"></div>
+      <div class="field"><label>Oficial responsable</label><input id="editOfficer"></div>
+      <div class="field"><label>Dimensiones</label>
+       <select id="mapSize">
+        <option value="7x10">7 × 10 — Muy pequeño</option>
+        <option value="14x20">14 × 20 — Pequeño</option>
+        <option value="28x40">28 × 40 — Estándar</option>
+        <option value="56x80">56 × 80 — Grande</option>
+        <option value="112x160">112 × 160 — Muy grande</option>
+        <option value="224x320">224 × 320 — Extendido</option>
+       </select>
+       <p class="help">Elige cuántas casillas tendrá el mapa (filas × columnas). Cada casilla conserva su tamaño visual original; los mapas grandes tendrán más casillas y más superficie.</p>
+      </div>
+      <button id="applyMetaBtn" class="primary">Aplicar cambios</button>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Terreno y pincel</h3>
+      <div class="field"><label>Tipo de terreno</label>
+       <select id="terrainType">
+        <option value="clear">Llanura</option><option value="forest">Bosque</option>
+        <option value="mountain">Montaña</option><option value="water">Agua</option>
+        <option value="urban">Urbano</option><option value="road">Carretera</option>
+        <option value="desert">Desierto</option><option value="snow">Nieve</option>
+       </select>
+      </div>
+      <div class="field"><label>Tamaño del pincel</label>
+       <select id="brushSize"><option>1</option><option>2</option><option>3</option></select>
+      </div>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Imagen del tablero</h3>
+      <div class="field"><label>Subir PNG, JPG o WebP</label>
+       <input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp">
+      </div>
+      <div class="field"><label>Opacidad</label>
+       <input id="bgOpacity" type="range" min="10" max="100" value="100">
+      </div>
+      <div class="toolbar">
+       <button id="toggleBg">Mostrar / ocultar</button>
+       <button id="removeBg" class="danger">Quitar</button>
+      </div>
+      <p class="help">La imagen se ajusta al tamaño del tablero y se guarda con el mapa.</p>
+     </div>
+    </div>
+
+    <div class="tab-page" data-page="units">
+     <div class="panel">
+      <h3 class="section-title">Crear unidad</h3>
+      <div class="field"><label>Tipo</label>
+       <select id="unitType">
+        <option value="infantry">Infantería</option><option value="tank">Blindados / tanques</option>
+        <option value="air">Aviación</option><option value="artillery">Artillería</option>
+        <option value="recon">Reconocimiento</option><option value="naval">Naval</option>
+        <option value="logistics">Logística</option>
+       </select>
+      </div>
+      <div class="field"><label>Nombre o designación</label><input id="unitName" placeholder="Ej. 1.ª División"></div>
+      <div class="field"><label>Logo PNG/JPG/WebP (máx. 1 MB)</label><input id="unitLogo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+      <div class="toolbar">
+       <div id="logoPreview" class="unit" style="width:38px;height:38px"><span class="fallback">I</span></div>
+       <button id="placeModeBtn" class="primary">Colocar unidades</button>
+      </div>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Unidades del mapa</h3>
+      <div id="unitList" class="list"></div>
+      <button id="deleteUnitBtn" class="danger" style="margin-top:8px">Eliminar seleccionada</button>
+      <p class="help">Para mover una unidad, selecciónala y utiliza la herramienta Mover.</p>
+     </div>
+    </div>
+
+    <div class="tab-page" data-page="routes">
+     <div class="panel">
+      <h3 class="section-title">Crear ruta</h3>
+      <p class="help">Selecciona una unidad y pulsa Nueva ruta. Después marca las casillas de paso.</p>
+      <div class="field"><label>Color</label><input id="routeColor" type="color" value="#a13e2d"></div>
+      <div class="field"><label>Grosor</label>
+       <select id="routeWidth"><option>2</option><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
+      </div>
+      <div class="field"><label>Punta de flecha</label><input id="routeHead" type="range" min="5" max="16" value="8"></div>
+      <div class="toolbar">
+       <button id="startRouteBtn" class="primary">＋ Nueva ruta</button>
+       <button id="finishRouteBtn">Terminar</button>
+      </div>
+      <button id="undoPointBtn">Quitar último punto</button>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Rutas guardadas</h3>
+      <div id="routeList" class="list"></div>
+      <button id="deleteRouteBtn" class="danger" style="margin-top:8px">Eliminar ruta seleccionada</button>
+     </div>
+    </div>
+
+    <div class="tab-page" data-page="layers">
+     <div class="panel">
+      <h3 class="section-title">Visibilidad de capas</h3>
+      <div id="layers">
+       <div class="layer-row"><label><input type="checkbox" data-layer="background" checked> Fondo</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="terrain" checked> Terreno</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="grid" checked> Cuadrícula</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="units" checked> Unidades</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="routes" checked> Rutas</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="zones" checked> Zonas</label></div>
+       <div class="layer-row"><label><input type="checkbox" data-layer="markers" checked> Marcadores</label></div>
+      </div>
+      <div class="layer-row">
+       <label><input type="checkbox" id="transparentTerrain"> Terreno transparente (ver imagen)</label>
+      </div>
+      <p class="help">Activa esta opción para ver la imagen de fondo a través de las casillas. La cuadrícula y las unidades seguirán visibles.</p>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Leyenda del mapa</h3>
+      <div id="legendPanel" class="small"></div>
+     </div>
+    </div>
+
+    <div class="tab-page" data-page="zones">
+     <div class="panel">
+      <h3 class="section-title">Zonas coloreadas</h3>
+      <div class="field"><label>Nombre</label><input id="zoneName" placeholder="Sector norte"></div>
+      <div class="field"><label>Color</label><input id="zoneColor" type="color" value="#bd8c43"></div>
+      <div class="field"><label>Transparencia</label><input id="zoneOpacity" type="range" min="10" max="80" value="30"></div>
+      <p class="help">Selecciona Zona rectangular o Zona libre en la barra lateral y dibuja sobre el mapa.</p>
+      <div id="zoneList" class="list"></div>
+      <button id="deleteZoneBtn" class="danger" style="margin-top:8px">Eliminar última zona</button>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Marcadores</h3>
+      <div class="field"><label>Texto</label><input id="markerText" placeholder="Punto de interés"></div>
+      <div class="field"><label>Color</label><input id="markerColor" type="color" value="#a13e2d"></div>
+      <p class="help">Selecciona Marcador y pulsa una casilla.</p>
+      <div id="markerList" class="list"></div>
+      <button id="deleteMarkerBtn" class="danger" style="margin-top:8px">Eliminar marcador</button>
+     </div>
+    </div>
+
+    <div class="tab-page" data-page="history">
+     <div class="panel">
+      <h3 class="section-title">Versiones guardadas</h3>
+      <div class="field"><label>Nombre de versión</label><input id="versionName" placeholder="Plan inicial"></div>
+      <button id="saveVersionBtn" class="primary">Guardar instantánea</button>
+      <div id="versionList" class="list" style="margin-top:8px"></div>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Registro de modificaciones</h3>
+      <div id="auditList" class="list"></div>
+     </div>
+     <div class="panel">
+      <h3 class="section-title">Mantenimiento</h3>
+      <button id="clearBtn" class="danger">Vaciar mapa completo</button>
+     </div>
+    </div>
+    <div class="tab-page" data-page="orders">
+     <div class="panel">
+      <h3 class="section-title">Nueva orden</h3>
+      <div class="field"><label>Orden / tarea</label><input id="orderTitle" placeholder="Ej. Reconocer el sector este"></div>
+      <div class="field"><label>Unidad asignada</label><select id="orderUnit"><option value="">Sin asignar</option></select></div>
+      <div class="field"><label>Objetivo</label><input id="orderObjective" placeholder="Objetivo de la tarea"></div>
+      <div class="feature-grid"><div class="field"><label>Prioridad</label><select id="orderPriority"><option>Media</option><option>Alta</option><option>Baja</option></select></div><div class="field"><label>Estado</label><select id="orderStatus"><option>Pendiente</option><option>En curso</option><option>Completada</option><option>Cancelada</option></select></div></div>
+      <div class="field"><label>Observaciones</label><textarea id="orderNotes" rows="2" placeholder="Detalles adicionales"></textarea></div>
+      <button id="addOrderBtn" class="primary">＋ Crear orden</button>
+     </div>
+     <div class="panel"><h3 class="section-title">Órdenes registradas</h3><div id="orderList"></div></div>
+    </div>
+    <div class="tab-page" data-page="events">
+     <div class="panel"><h3 class="section-title">Registrar acontecimiento</h3>
+      <div class="field"><label>Acontecimiento</label><input id="eventTitle" placeholder="Ej. Inicio de sesión de planificación"></div>
+      <div class="field"><label>Fecha y hora</label><input id="eventDate" type="datetime-local"></div>
+      <div class="field"><label>Descripción</label><textarea id="eventDescription" rows="2"></textarea></div>
+      <button id="addEventBtn" class="primary">＋ Registrar evento</button>
+     </div><div class="panel"><h3 class="section-title">Cronología (orden cronológico)</h3><div id="eventList"></div></div>
+    </div>
+    <div class="tab-page" data-page="personnel">
+     <div class="panel"><h3 class="section-title">Registro de integrantes ficticios</h3>
+      <div class="field"><label>Nombre / alias</label><input id="personName" placeholder="Nombre del integrante"></div>
+      <div class="field"><label>Función</label><input id="personRole" placeholder="Ej. Operador, coordinación"></div>
+      <div class="field"><label>Unidad asignada</label><select id="personUnit"><option value="">Sin asignar</option></select></div>
+      <button id="addPersonBtn" class="primary">＋ Añadir integrante</button>
+     </div><div class="panel"><h3 class="section-title">Personal registrado</h3><div id="personList"></div></div>
+    </div>
+    <div class="tab-page" data-page="templates">
+     <div class="panel"><h3 class="section-title">Plantillas reutilizables</h3>
+      <p class="help">Guarda una plantilla del tablero actual (dimensiones, terreno, capas y fondo) para aplicarla a otros mapas.</p>
+      <div class="field"><label>Nombre de plantilla</label><input id="templateName" placeholder="Ej. Mapa urbano estándar"></div>
+      <button id="saveTemplateBtn" class="primary">Guardar plantilla actual</button>
+      <div id="templateList"></div>
+     </div>
+    </div>
+    <div class="tab-page" data-page="meeting">
+     <div class="panel"><h3 class="section-title">Modo reunión</h3>
+      <p class="help">Amplía el tablero para revisar el plan. El panel de apoyo permite consultar órdenes y acontecimientos.</p>
+      <div class="toolbar-wrap meeting-tools"><button id="meetingStart2" class="primary">⛶ Iniciar reunión</button><button id="meetingQuickSave">Guardar cambios</button></div>
+      <div class="feature-card"><strong>Resumen de sesión</strong><small id="meetingSummary">Preparando resumen…</small></div>
+      <div class="toolbar-wrap meeting-tools"><button id="meetingOrders">Ver órdenes</button><button id="meetingEvents">Ver cronología</button></div>
+      <div class="meeting-tools"><button id="meetingExitPanel" class="danger">Salir del modo reunión</button></div>
+     </div>
+    </div>
+   </div>
+  </aside>
+ </div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const KEY="GOAE_CENTRO_LOGISTICA_V2";
+const TYPES={
+ infantry:{label:"Infantería",symbol:"I"},
+ tank:{label:"Blindados",symbol:"T"},
+ air:{label:"Aviación",symbol:"A"},
+ artillery:{label:"Artillería",symbol:"✹"},
+ recon:{label:"Reconocimiento",symbol:"R"},
+ naval:{label:"Naval",symbol:"N"},
+ logistics:{label:"Logística",symbol:"L"}
+};
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+
+let maps=[],currentId=null,W=40,H=28,tool="terrain";
+let selectedUnitId=null,selectedRouteId=null,selectedMarkerId=null;
+let logoData="",mouseDown=false,drawStart=null,drawPoints=[],terrainStrokeChanged=false;
+let draftRoute=null,undoStack=[],redoStack=[],zoom=1,showBackground=true,previousMeetingTab="map",currentTab="map";
+let dragEnd=null;
+
+function blankMap(name="Nuevo mapa",rows=28,cols=40){
+ return {
+  id:uid(),name,game:"",officer:"",width:cols,height:rows,
+  terrain:Array(cols*rows).fill("clear"),units:[],routes:[],
+  zones:[],markers:[],orders:[],events:[],personnel:[],background:"",backgroundOpacity:100,
+  versions:[],audit:[],created:Date.now(),updated:Date.now()
+ };
+}
+function current(){return maps.find(m=>m.id===currentId)}
+function log(action){
+ const m=current();if(!m)return;
+ m.audit=m.audit||[];
+ m.audit.unshift({
+  id:uid(),action,officer:m.officer||"Oficial sin identificar",time:Date.now()
+ });
+ m.audit=m.audit.slice(0,100);
+}
+function normalize(m){
+ const w=Math.min(320,Math.max(1,Number(m.width)||40));
+ const h=Math.min(224,Math.max(1,Number(m.height)||28));
+ const terrain=Array.isArray(m.terrain)?m.terrain.slice(0,w*h):[];
+ while(terrain.length<w*h)terrain.push("clear");
+ return {
+  ...blankMap(),...m,id:m.id||uid(),width:w,height:h,terrain,
+  units:Array.isArray(m.units)?m.units:[],
+  routes:Array.isArray(m.routes)?m.routes:[],
+  zones:Array.isArray(m.zones)?m.zones:[],
+  markers:Array.isArray(m.markers)?m.markers:[],
+  orders:Array.isArray(m.orders)?m.orders:[],events:Array.isArray(m.events)?m.events:[],personnel:Array.isArray(m.personnel)?m.personnel:[],
+  versions:Array.isArray(m.versions)?m.versions:[],
+  audit:Array.isArray(m.audit)?m.audit:[]
+ };
+}
+function save(){
+ try{
+  const m=current();if(m)m.updated=Date.now();
+  localStorage.setItem(KEY,JSON.stringify(maps));
+ }catch(e){
+  alert("No se pudo guardar. Exporta una copia JSON; puede que el almacenamiento esté lleno.");
+ }
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY)||
+   localStorage.getItem("GOAE_CENTRO_LOGISTICA_V1")||
+   localStorage.getItem("LGA_ESTADO_MAYOR_V3");
+  if(raw){
+   const data=JSON.parse(raw);
+   if(Array.isArray(data))maps=data.map(normalize);
+  }
+ }catch(e){maps=[]}
+ if(!maps.length)maps=[blankMap("Mapa principal")];
+ save();renderDashboard();
+}
+function showScreen(name){
+ $("dashboard").classList.toggle("active",name==="dashboard");
+ $("editor").classList.toggle("active",name==="editor");
+}
+function renderDashboard(){
+ $("mapCards").innerHTML="";
+ maps.forEach(m=>{
+  const card=document.createElement("article");card.className="map-card";
+  const title=document.createElement("h3");title.textContent=m.name;
+  const p=document.createElement("p");p.textContent=(m.game||"Sin juego")+" · "+(m.officer||"Sin oficial");
+  const info=document.createElement("p");
+  info.textContent=`${m.height} × ${m.width} · ${m.units.length} unidades · ${m.routes.length} rutas · ${(m.orders||[]).length} órdenes`;
+  const actions=document.createElement("div");actions.className="actions";
+  const open=document.createElement("button");open.className="primary";
+  open.textContent="Abrir";open.onclick=()=>openMap(m.id);
+  const dup=document.createElement("button");dup.textContent="Duplicar";
+  dup.onclick=()=>{
+   const n=JSON.parse(JSON.stringify(m));n.id=uid();n.name+=" (copia)";
+   maps.push(n);save();renderDashboard();
+  };
+  const del=document.createElement("button");del.className="danger";del.textContent="Eliminar";
+  del.onclick=()=>{
+   if(confirm("¿Eliminar este mapa?")){
+    maps=maps.filter(x=>x.id!==m.id);
+    if(!maps.length)maps.push(blankMap());
+    save();renderDashboard();
+   }
+  };
+  actions.append(open,dup,del);card.append(title,p,info,actions);
+  $("mapCards").append(card);
+ });
+}
+function openMap(id){
+ currentId=id;const m=current();W=m.width;H=m.height;
+ selectedUnitId=selectedRouteId=selectedMarkerId=null;draftRoute=null;
+ undoStack=[];redoStack=[];showScreen("editor");
+ $("editName").value=m.name;$("editGame").value=m.game||"";
+ $("editOfficer").value=m.officer||"";$("mapSize").value=`${H}x${W}`;
+ $("bgOpacity").value=m.backgroundOpacity||100;
+ showBackground=true;setZoom(1);setTool("terrain");setTab("map");
+ if($("eventDate")&&!$("eventDate").value){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("eventDate").value=d.toISOString().slice(0,16)}
+ renderAll();
+}
+function home(){save();renderDashboard();showScreen("dashboard")}
+function snapshot(){
+ const m=current();if(!m)return;
+ undoStack.push(JSON.stringify({
+  width:m.width,height:m.height,terrain:m.terrain,units:m.units,routes:m.routes,zones:m.zones,
+  markers:m.markers,orders:m.orders||[],events:m.events||[],personnel:m.personnel||[],background:m.background,
+  backgroundOpacity:m.backgroundOpacity
+ }));
+ if(undoStack.length>40)undoStack.shift();
+ redoStack=[];updateUndo();
+}
+function restore(raw){
+ const m=current(),v=JSON.parse(raw);Object.assign(m,v);W=m.width||W;H=m.height||H;
+ selectedUnitId=selectedRouteId=selectedMarkerId=null;draftRoute=null;
+ renderAll();save();
+}
+function undo(){
+ if(!undoStack.length)return;
+ redoStack.push(JSON.stringify(current()));restore(undoStack.pop());
+}
+function redo(){
+ if(!redoStack.length)return;
+ undoStack.push(JSON.stringify(current()));restore(redoStack.pop());
+}
+function updateUndo(){
+ $("undoBtn").disabled=!undoStack.length;
+ $("redoBtn").disabled=!redoStack.length;
+}
+function setTab(tab){
+ currentTab=tab;
+ document.querySelectorAll("[data-tab]").forEach(b=>
+  b.classList.toggle("active",b.dataset.tab===tab));
+ document.querySelectorAll("[data-page]").forEach(p=>
+  p.classList.toggle("active",p.dataset.page===tab));
+}
+function setTool(t){
+ tool=t;
+ document.querySelectorAll("#tools button").forEach(b=>
+  b.classList.toggle("active",b.dataset.tool===t));
+ const labels={
+  terrain:"Terreno",unit:"Colocar unidad",move:"Mover unidad",
+  route:"Ruta",zone:"Zona rectangular",freezone:"Zona libre",
+  marker:"Marcador",erase:"Borrar"
+ };
+ $("activeToolLabel").textContent=labels[t]||t;
+ const msgs={
+  terrain:"Pinta el terreno pulsando o arrastrando.",
+  unit:"Cada clic en una casilla vacía coloca una unidad nueva.",
+  move:"Selecciona una unidad y pulsa una casilla vacía para moverla.",
+  route:"Selecciona una unidad y marca los puntos de su ruta.",
+  zone:"Arrastra sobre el tablero para dibujar un rectángulo.",
+  freezone:"Mantén pulsado y dibuja una zona libre.",
+  marker:"Pulsa una casilla para añadir un marcador.",
+  erase:"Pulsa una unidad o casilla para borrar."
+ };
+ $("status").textContent=msgs[t]||"";
+}
+function colLabel(n){
+ let s="";n++;
+ while(n){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}
+ return s;
+}
+function coords(i){return{x:i%W,y:Math.floor(i/W)}}
+function indexAt(x,y){return y*W+x}
+function cellCenter(i){
+ const p=coords(i);return{x:(p.x+.5)*27,y:(p.y+.5)*27};
+}
+function unitById(id){return current().units.find(u=>u.id===id)}
+function renderAll(){
+ renderBoard();renderOverlay();renderUnits();renderRoutes();
+ renderZones();renderMarkers();renderVersions();renderAudit();
+ renderLegend();renderOrders();renderEvents();renderPersonnel();renderTemplates();refreshAssignmentSelects();renderMeetingSummary();updateUndo();
+}
+function renderBoard(){
+ const m=current(),board=$("board");board.innerHTML="";
+ board.style.gridTemplateColumns=`repeat(${W},27px)`;
+ board.style.gridTemplateRows=`repeat(${H},27px)`;
+ $("stage").style.width=(W*27)+"px";
+ $("stage").style.height=(H*27)+"px";
+ $("backgroundImage").src=m.background||"";
+ $("backgroundImage").style.opacity=(m.backgroundOpacity||100)/100;
+ $("backgroundImage").style.display=(m.background&&showBackground)?"block":"none";
+
+ m.terrain.forEach((terrain,i)=>{
+  const cell=document.createElement("div");
+  cell.className="cell "+(terrain||"clear");cell.dataset.index=i;
+
+  if($("coordToggle").value==="on"){
+   const label=document.createElement("span");label.className="coord";
+   label.textContent=colLabel(i%W)+(Math.floor(i/W)+1);
+   cell.append(label);
+  }
+
+  const u=m.units.find(x=>x.index===i);
+  if(u){
+   const box=document.createElement("div");
+   box.className="unit"+(u.id===selectedUnitId?" selected":"");
+   box.title=u.name||TYPES[u.type]?.label||"Unidad";
+   if(u.logo){
+    const im=document.createElement("img");im.src=u.logo;box.append(im);
+   }else{
+    const fb=document.createElement("span");fb.className="fallback";
+    fb.textContent=TYPES[u.type]?.symbol||"?";box.append(fb);
+   }
+   const badge=document.createElement("span");badge.className="type-badge";
+   badge.textContent=TYPES[u.type]?.symbol||"?";box.append(badge);
+   cell.append(box);
+  }
+
+  cell.addEventListener("pointerdown",e=>cellPointerDown(e,i));
+  cell.addEventListener("pointerenter",e=>cellPointerEnter(e,i));
+  cell.addEventListener("click",()=>{
+   if(["terrain","zone","freezone"].includes(tool))return;
+   handleCell(i);
+  });
+  board.append(cell);
+ });
+ applyLayers();
+ $("mapTitle").textContent=m.name;
+ $("mapSubtitle").textContent=`${m.game||"Juego sin especificar"} · ${H} filas × ${W} columnas`;
+}
+
+/* CORRECCIÓN PRINCIPAL:
+   Las casillas se vuelven transparentes cuando se activa la opción.
+   Esto permite ver la imagen situada debajo del tablero. */
+function applyLayers(){
+ const m=current();
+ const layer=name=>{
+  const el=document.querySelector(`[data-layer="${name}"]`);
+  return el?el.checked:true;
+ };
+
+ const bgVisible=layer("background")&&showBackground&&!!m.background;
+ $("backgroundImage").style.display=bgVisible?"block":"none";
+
+ const terrainVisible=layer("terrain");
+ const transparent=$("transparentTerrain").checked;
+
+ document.querySelectorAll(".cell").forEach(cell=>{
+  if(!terrainVisible||transparent){
+   cell.style.backgroundColor="transparent";
+  }else{
+   cell.style.backgroundColor="";
+  }
+  cell.style.borderColor=layer("grid")?"#59462e38":"transparent";
+ });
+
+ document.querySelectorAll(".unit").forEach(unit=>{
+  unit.style.visibility=layer("units")?"visible":"hidden";
+ });
+
+ $("overlay").dataset.routes=layer("routes")?"on":"off";
+ $("overlay").dataset.zones=layer("zones")?"on":"off";
+ $("overlay").dataset.markers=layer("markers")?"on":"off";
+
+ renderOverlay();
+}
+
+function renderLegend(){
+ const m=current(),counts={};
+ m.units.forEach(u=>counts[u.type]=(counts[u.type]||0)+1);
+ const terrainNames={forest:"Bosque",mountain:"Montaña",water:"Agua",urban:"Urbano",road:"Carretera",desert:"Desierto",snow:"Nieve",clear:"Llanura"};
+ const terrainCounts={};m.terrain.forEach(t=>terrainCounts[t]=(terrainCounts[t]||0)+1);
+ const parts=[];
+ Object.entries(terrainCounts).filter(([k,v])=>v>0).forEach(([k,v])=>parts.push(`${terrainNames[k]||k} (${v})`));
+ Object.keys(counts).forEach(k=>parts.push(`${TYPES[k]?.symbol||"?"} ${TYPES[k]?.label||k}: ${counts[k]}`));
+ if(m.routes.length)parts.push(`➜ ${m.routes.length} rutas`);
+ if(m.zones.length)parts.push(`▧ ${m.zones.length} zonas`);
+ if(m.markers.length)parts.push(`⚑ ${m.markers.length} marcadores`);
+ if(m.orders?.length)parts.push(`☷ ${m.orders.length} órdenes`);
+ const value=parts.length?parts.join(" · "):"El mapa todavía no contiene elementos.";
+ $("legend").textContent=value;$("legendPanel").textContent=value;
+}
+
+function svgEl(name,attrs={}){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+ return el;
+}
+function renderOverlay(){
+ const svg=$("overlay"),m=current();svg.innerHTML="";
+ svg.setAttribute("viewBox",`0 0 ${W*27} ${H*27}`);
+
+ if(svg.dataset.zones!=="off"){
+  m.zones.forEach(z=>{
+   let shape;
+   if(z.kind==="free"&&z.points?.length>2){
+    shape=svgEl("polygon",{
+     points:z.points.map(p=>`${p.x*27+13.5},${p.y*27+13.5}`).join(" ")
+    });
+   }else{
+    shape=svgEl("rect",{
+     x:z.x*27,y:z.y*27,width:z.w*27,height:z.h*27
+    });
+   }
+   shape.setAttribute("fill",z.color);
+   shape.setAttribute("fill-opacity",z.opacity/100);
+   shape.setAttribute("stroke",z.color);
+   shape.setAttribute("stroke-width","2");
+   svg.append(shape);
+   const tx=svgEl("text",{
+    x:(z.x+.2)*27,y:(z.y+.8)*27,fill:"#fff",
+    "font-size":"12","paint-order":"stroke",
+    stroke:"#332516","stroke-width":"2"
+   });
+   tx.textContent=z.name||"Zona";svg.append(tx);
+  });
+ }
+
+ if(svg.dataset.routes!=="off"){
+  m.routes.forEach(r=>{
+   const u=r.unitId?unitById(r.unitId):null;
+   const pts=[...(u?[cellCenter(u.index)]:[]),...r.points.map(cellCenter)];
+   if(pts.length<2)return;
+   svg.append(svgEl("polyline",{
+    points:pts.map(p=>`${p.x},${p.y}`).join(" "),
+    fill:"none",stroke:r.color||"#a13e2d",
+    "stroke-width":r.width||5,"stroke-linecap":"round",
+    "stroke-linejoin":"round"
+   }));
+   const a=pts[pts.length-2],b=pts[pts.length-1];
+   const ang=Math.atan2(b.y-a.y,b.x-a.x),size=r.head||9;
+   const p1={x:b.x-size*Math.cos(ang-.5),y:b.y-size*Math.sin(ang-.5)};
+   const p2={x:b.x-size*Math.cos(ang+.5),y:b.y-size*Math.sin(ang+.5)};
+   svg.append(svgEl("polygon",{
+    points:`${b.x},${b.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`,
+    fill:r.color||"#a13e2d"
+   }));
+  });
+ }
+
+ if(svg.dataset.markers!=="off"){
+  m.markers.forEach(marker=>{
+   const p=cellCenter(marker.index);
+   svg.append(svgEl("circle",{
+    cx:p.x,cy:p.y,r:9,fill:marker.color,stroke:"#fff","stroke-width":2
+   }));
+   const tx=svgEl("text",{
+    x:p.x+11,y:p.y+4,fill:"#fff","font-size":11,
+    "paint-order":"stroke",stroke:"#332516","stroke-width":3
+   });
+   tx.textContent=marker.text;svg.append(tx);
+  });
+ }
+
+ if(draftRoute&&draftRoute.points.length){
+  const u=unitById(draftRoute.unitId);
+  if(u){
+   const pts=[cellCenter(u.index),...draftRoute.points.map(cellCenter)];
+   svg.append(svgEl("polyline",{
+    points:pts.map(p=>`${p.x},${p.y}`).join(" "),
+    fill:"none",stroke:$("routeColor").value,
+    "stroke-width":4,"stroke-dasharray":"7 5"
+   }));
+  }
+ }
+}
+function cellPointerDown(e,i){
+ if(e.button!==0)return;
+ // Evita que el navegador interprete el gesto como selección o arrastre de página.
+ e.preventDefault();
+ if(tool==="terrain"){
+  if(mouseDown)return;
+  mouseDown=true;
+  terrainStrokeChanged=false;
+  snapshot(); // Una sola entrada de historial por trazo completo.
+  paint(i);
+  return;
+ }
+ if(tool==="zone"||tool==="freezone"){
+  mouseDown=true;drawStart=coords(i);dragEnd=coords(i);drawPoints=[drawStart];
+ }
+}
+function cellPointerEnter(e,i){
+ if(!mouseDown)return;
+ if(tool==="terrain"){paint(i);return}
+ if(tool==="zone"){dragEnd=coords(i);return}
+ if(tool==="freezone"){drawPoints.push(coords(i));renderOverlay();return}
+}
+function finishPointerAction(){
+ if(!mouseDown)return;
+
+ if(tool==="zone"&&drawStart&&dragEnd){
+  const x=Math.min(drawStart.x,dragEnd.x),y=Math.min(drawStart.y,dragEnd.y);
+  const w=Math.abs(dragEnd.x-drawStart.x)+1;
+  const h=Math.abs(dragEnd.y-drawStart.y)+1;
+  snapshot();
+  current().zones.push({
+   id:uid(),kind:"rect",x,y,w,h,
+   name:$("zoneName").value||"Zona",
+   color:$("zoneColor").value,
+   opacity:Number($("zoneOpacity").value)
+  });
+  log("Creó una zona rectangular");save();renderAll();
+ }
+
+ if(tool==="freezone"&&drawPoints.length>2){
+  snapshot();
+  const xs=drawPoints.map(p=>p.x),ys=drawPoints.map(p=>p.y);
+  current().zones.push({
+   id:uid(),kind:"free",points:drawPoints,
+   x:Math.min(...xs),y:Math.min(...ys),w:1,h:1,
+   name:$("zoneName").value||"Zona libre",
+   color:$("zoneColor").value,
+   opacity:Number($("zoneOpacity").value)
+  });
+  log("Dibujó una zona libre");save();renderAll();
+ }
+
+ if(terrainStrokeChanged){
+  log("Modificó terreno");
+  save();
+  renderBoard();
+  renderLegend();
+  $("status").textContent="Trazo de terreno completado.";
+ }
+ mouseDown=false;terrainStrokeChanged=false;drawStart=null;drawPoints=[];dragEnd=null;
+}
+document.addEventListener("pointerup",finishPointerAction);
+document.addEventListener("pointercancel",finishPointerAction);
+window.addEventListener("blur",finishPointerAction);
+function paint(i){
+ const m=current();
+ if(!m||!Number.isInteger(i)||i<0||i>=m.terrain.length)return;
+ const p=coords(i),size=Math.max(1,Number($("brushSize").value)||1);
+ const type=$("terrainType").value;
+ const terrainTypes=["clear","forest","mountain","water","urban","road","desert","snow"];
+ for(let y=p.y;y<Math.min(H,p.y+size);y++){
+  for(let x=p.x;x<Math.min(W,p.x+size);x++){
+   const index=indexAt(x,y);
+   if(m.terrain[index]===type)continue;
+   m.terrain[index]=type;
+   const target=document.querySelector(`#board .cell[data-index="${index}"]`);
+   if(target){
+    target.classList.remove(...terrainTypes);
+    target.classList.add(type);
+   }
+   terrainStrokeChanged=true;
+  }
+ }
+}
+function handleCell(i){
+ const m=current(),occupied=m.units.find(u=>u.index===i);
+
+ if(tool==="terrain"){paint(i);return}
+
+ if(tool==="unit"){
+  if(occupied){
+   selectedUnitId=occupied.id;loadUnit(occupied);renderAll();return;
+  }
+  snapshot();
+  const u={
+   id:uid(),index:i,type:$("unitType").value,
+   name:$("unitName").value.trim(),logo:logoData
+  };
+  m.units.push(u);selectedUnitId=u.id;
+  log("Colocó una unidad");renderAll();save();return;
+ }
+
+ if(tool==="move"){
+  if(occupied){
+   selectedUnitId=occupied.id;loadUnit(occupied);renderAll();return;
+  }
+  const u=unitById(selectedUnitId);
+  if(!u){$("status").textContent="Selecciona primero una unidad.";return}
+  snapshot();u.index=i;log("Movió una unidad");renderAll();save();return;
+ }
+
+ if(tool==="route"){routeCell(i);return}
+
+ if(tool==="marker"){
+  snapshot();
+  const marker={
+   id:uid(),index:i,text:$("markerText").value||"Marcador",
+   color:$("markerColor").value
+  };
+  m.markers.push(marker);selectedMarkerId=marker.id;
+  log("Añadió un marcador");renderAll();save();return;
+ }
+
+ if(tool==="erase"){
+  if(occupied){
+   snapshot();m.units=m.units.filter(u=>u.id!==occupied.id);
+   m.routes=m.routes.filter(r=>r.unitId!==occupied.id);
+   log("Eliminó una unidad");
+  }else{
+   snapshot();m.terrain[i]="clear";log("Borró terreno");
+  }
+  renderAll();save();
+ }
+}
+function loadUnit(u){
+ $("unitType").value=u.type;$("unitName").value=u.name||"";
+ logoData=u.logo||"";updateLogoPreview();
+}
+function renderUnits(){
+ const box=$("unitList");box.innerHTML="";
+ if(!current().units.length){box.textContent="No hay unidades.";return}
+ current().units.forEach(u=>{
+  const row=document.createElement("div");
+  row.className="list-row"+(u.id===selectedUnitId?" selected":"");
+  const icon=document.createElement("b");icon.textContent=TYPES[u.type]?.symbol||"?";
+  const main=document.createElement("div");main.className="row-main";
+  const strong=document.createElement("strong");
+  strong.textContent=u.name||TYPES[u.type].label;
+  const small=document.createElement("small");
+  small.textContent=TYPES[u.type].label+" · "+colLabel(u.index%W)+(Math.floor(u.index/W)+1);
+  main.append(strong,small);row.append(icon,main);
+  row.onclick=()=>{
+   selectedUnitId=u.id;loadUnit(u);setTab("units");renderAll();
+  };
+  box.append(row);
+ });
+}
+function renderRoutes(){
+ const box=$("routeList");box.innerHTML="";
+ current().routes.forEach(r=>{
+  const row=document.createElement("div");
+  row.className="list-row"+(r.id===selectedRouteId?" selected":"");
+  const sw=document.createElement("span");
+  sw.style.cssText=`width:22px;height:5px;background:${r.color}`;
+  const main=document.createElement("div");main.className="row-main";
+  const strong=document.createElement("strong");strong.textContent=r.name||"Ruta";
+  const small=document.createElement("small");small.textContent=r.points.length+" puntos";
+  main.append(strong,small);row.append(sw,main);
+  row.onclick=()=>{
+   selectedRouteId=r.id;selectedUnitId=r.unitId;renderAll();
+  };
+  box.append(row);
+ });
+}
+function routeCell(i){
+ if(!selectedUnitId){
+  $("status").textContent="Selecciona una unidad en la pestaña Unidades primero.";
+  return;
+ }
+ if(!draftRoute)draftRoute={unitId:selectedUnitId,points:[]};
+ if(draftRoute.points[draftRoute.points.length-1]!==i)draftRoute.points.push(i);
+ renderOverlay();
+}
+function finishRoute(){
+ if(!draftRoute||!draftRoute.points.length){
+  $("status").textContent="Añade puntos primero.";return;
+ }
+ snapshot();
+ current().routes.push({
+  id:uid(),unitId:draftRoute.unitId,points:draftRoute.points.slice(),
+  color:$("routeColor").value,width:Number($("routeWidth").value),
+  head:Number($("routeHead").value)
+ });
+ draftRoute=null;log("Creó una ruta");renderAll();save();
+}
+function renderZones(){
+ const box=$("zoneList");box.innerHTML="";
+ current().zones.forEach((z,i)=>{
+  const row=document.createElement("div");row.className="list-row";
+  const main=document.createElement("div");main.className="row-main";
+  const strong=document.createElement("strong");strong.textContent=z.name||"Zona";
+  const small=document.createElement("small");small.textContent=`${z.control||"Sin control asignado"} · ${z.state||"Área"}`;
+  main.append(strong,small);row.append(main);
+  const edit=document.createElement("button");edit.textContent="Editar";edit.onclick=()=>{
+   const control=prompt("Control / responsable del sector:",z.control||"");if(control===null)return;
+   const state=prompt("Estado del sector (Controlado, disputado, neutral, etc.):",z.state||"Área");if(state===null)return;
+   snapshot();z.control=control;z.state=state;log("Actualizó zona de control: "+(z.name||"Zona"));save();renderZones();renderLegend();
+  };row.append(edit);box.append(row);
+ });
+}
+function renderMarkers(){
+ const box=$("markerList");box.innerHTML="";
+ current().markers.forEach(m=>{
+  const row=document.createElement("div");
+  row.className="list-row"+(m.id===selectedMarkerId?" selected":"");
+  row.textContent=m.text+" · "+colLabel(m.index%W)+(Math.floor(m.index/W)+1);
+  row.onclick=()=>{selectedMarkerId=m.id;renderMarkers()};
+  box.append(row);
+ });
+}
+function renderVersions(){
+ const box=$("versionList");box.innerHTML="";
+ (current().versions||[]).forEach(v=>{
+  const row=document.createElement("div");row.className="list-row";
+  const main=document.createElement("div");main.className="row-main";
+  const strong=document.createElement("strong");strong.textContent=v.name;
+  const small=document.createElement("small");
+  small.textContent=new Date(v.time).toLocaleString("es-ES");
+  main.append(strong,small);
+  const restoreBtn=document.createElement("button");restoreBtn.textContent="Restaurar";
+  restoreBtn.onclick=()=>{
+   if(confirm("¿Restaurar esta versión?")){
+    snapshot();const data=JSON.parse(v.data);Object.assign(current(),data);W=current().width;H=current().height;
+    log("Restauró una versión");renderAll();save();
+   }
+  };
+  row.append(main,restoreBtn);box.append(row);
+ });
+}
+function renderAudit(){
+ const box=$("auditList");box.innerHTML="";
+ (current().audit||[]).slice(0,30).forEach(a=>{
+  const row=document.createElement("div");row.className="list-row";
+  const main=document.createElement("div");main.className="row-main";
+  const strong=document.createElement("strong");strong.textContent=a.action;
+  const small=document.createElement("small");
+  small.textContent=a.officer+" · "+new Date(a.time).toLocaleString("es-ES");
+  main.append(strong,small);row.append(main);box.append(row);
+ });
+}
+const TEMPLATE_KEY="GOAE_CENTRO_MANDO_TEMPLATES_V12";
+function readTemplates(){try{return JSON.parse(localStorage.getItem(TEMPLATE_KEY)||"[]")}catch(e){return []}}
+function writeTemplates(list){localStorage.setItem(TEMPLATE_KEY,JSON.stringify(list))}
+function refreshAssignmentSelects(){
+ ["orderUnit","personUnit"].forEach(id=>{const el=$(id);if(!el)return;const value=el.value;el.innerHTML='<option value="">Sin asignar</option>';
+  current().units.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=u.name||TYPES[u.type]?.label||"Unidad";el.append(o)});el.value=value;});
+}
+function renderOrders(){
+ const box=$("orderList");if(!box)return;box.innerHTML="";const m=current();
+ if(!m.orders?.length){box.textContent="No hay órdenes registradas.";return}
+ m.orders.slice().sort((a,b)=>({Alta:0,Media:1,Baja:2}[a.priority]??1)-({Alta:0,Media:1,Baja:2}[b.priority]??1)).forEach(o=>{
+  const card=document.createElement("div");card.className="feature-card priority-"+({Alta:"high",Media:"medium",Baja:"low"}[o.priority]||"medium");
+  const title=document.createElement("strong");title.textContent=o.title;
+  const u=unitById(o.unitId);const info=document.createElement("small");info.textContent=`${u?.name||"Sin unidad"} · ${o.status} · Prioridad ${o.priority}\nObjetivo: ${o.objective||"No especificado"}${o.notes?"\n"+o.notes:""}`;
+  const actions=document.createElement("div");actions.className="feature-actions";
+  const cycle=document.createElement("button");cycle.textContent="Cambiar estado";cycle.onclick=()=>{const states=["Pendiente","En curso","Completada","Cancelada"];o.status=states[(states.indexOf(o.status)+1)%states.length];log("Actualizó orden: "+o.title);save();renderOrders();renderMeetingSummary()};
+  const del=document.createElement("button");del.textContent="Eliminar";del.onclick=()=>{if(confirm("¿Eliminar esta orden?")){m.orders=m.orders.filter(x=>x.id!==o.id);log("Eliminó orden: "+o.title);save();renderOrders();renderLegend();renderMeetingSummary()}};
+  actions.append(cycle,del);card.append(title,info,actions);box.append(card);
+ });
+}
+function renderEvents(){
+ const box=$("eventList");if(!box)return;box.innerHTML="";const events=(current().events||[]).slice().sort((a,b)=>a.time-b.time);
+ if(!events.length){box.textContent="Todavía no hay acontecimientos.";return}
+ events.forEach(ev=>{const card=document.createElement("div");card.className="feature-card";const title=document.createElement("strong");title.textContent=ev.title;
+  const info=document.createElement("small");info.textContent=new Date(ev.time).toLocaleString("es-ES")+(ev.description?"\n"+ev.description:"");
+  const del=document.createElement("button");del.textContent="Eliminar";del.onclick=()=>{current().events=current().events.filter(x=>x.id!==ev.id);log("Eliminó acontecimiento: "+ev.title);save();renderEvents();renderMeetingSummary()};card.append(title,info,del);box.append(card)});
+}
+function renderPersonnel(){
+ const box=$("personList");if(!box)return;box.innerHTML="";const people=current().personnel||[];
+ if(!people.length){box.textContent="No hay integrantes registrados.";return}
+ people.forEach(person=>{const card=document.createElement("div");card.className="feature-card";const title=document.createElement("strong");title.textContent=person.name;
+  const unit=unitById(person.unitId);const info=document.createElement("small");info.textContent=`${person.role||"Sin función"} · ${unit?.name||"Sin unidad asignada"}`;
+  const del=document.createElement("button");del.textContent="Eliminar";del.onclick=()=>{current().personnel=people.filter(x=>x.id!==person.id);log("Eliminó integrante: "+person.name);save();renderPersonnel();renderMeetingSummary()};card.append(title,info,del);box.append(card)});
+}
+function renderTemplates(){
+ const box=$("templateList");if(!box)return;box.innerHTML="";const list=readTemplates();
+ if(!list.length){box.textContent="No hay plantillas guardadas en este navegador.";return}
+ list.forEach(t=>{const card=document.createElement("div");card.className="feature-card";const title=document.createElement("strong");title.textContent=t.name;
+  const info=document.createElement("small");info.textContent=`${t.width} × ${t.height} · ${new Date(t.time).toLocaleString("es-ES")}`;
+  const actions=document.createElement("div");actions.className="feature-actions";
+  const apply=document.createElement("button");apply.textContent="Aplicar al mapa";apply.onclick=()=>{if(!confirm("Aplicar la plantilla reemplazará el terreno, unidades, rutas, zonas y marcadores actuales. ¿Continuar?"))return;
+   snapshot();const m=current();["width","height","terrain","units","routes","zones","markers","background","backgroundOpacity"].forEach(k=>{if(t.data[k]!==undefined)m[k]=JSON.parse(JSON.stringify(t.data[k]))});W=m.width;H=m.height;log("Aplicó plantilla: "+t.name);save();renderAll();};
+  const del=document.createElement("button");del.textContent="Eliminar";del.onclick=()=>{if(confirm("¿Eliminar plantilla?")){writeTemplates(readTemplates().filter(x=>x.id!==t.id));renderTemplates()}};
+  actions.append(apply,del);card.append(title,info,actions);box.append(card)});
+}
+function renderMeetingSummary(){const el=$("meetingSummary");if(!el)return;const m=current();el.textContent=`${m.name} · ${m.units.length} unidades · ${m.routes.length} rutas · ${m.zones.length} sectores · ${(m.orders||[]).length} órdenes · ${(m.events||[]).length} acontecimientos · ${(m.personnel||[]).length} integrantes`;}
+function addOrder(){const m=current(),title=$("orderTitle").value.trim();if(!title){alert("Escribe el nombre de la orden.");return}
+ snapshot();m.orders.push({id:uid(),title,unitId:$("orderUnit").value,objective:$("orderObjective").value.trim(),priority:$("orderPriority").value,status:$("orderStatus").value,notes:$("orderNotes").value.trim(),created:Date.now()});
+ log("Creó orden: "+title);["orderTitle","orderObjective","orderNotes"].forEach(id=>$(id).value="");save();renderOrders();renderLegend();renderMeetingSummary();}
+function addEvent(){const title=$("eventTitle").value.trim();if(!title){alert("Escribe el nombre del acontecimiento.");return}const time=$("eventDate").value?new Date($("eventDate").value).getTime():Date.now();
+ snapshot();current().events.push({id:uid(),title,time,description:$("eventDescription").value.trim()});log("Registró acontecimiento: "+title);$("eventTitle").value="";$("eventDescription").value="";save();renderEvents();renderMeetingSummary();}
+function addPerson(){const name=$("personName").value.trim();if(!name){alert("Escribe el nombre o alias.");return}snapshot();current().personnel.push({id:uid(),name,role:$("personRole").value.trim(),unitId:$("personUnit").value});log("Registró integrante: "+name);$("personName").value="";$("personRole").value="";save();renderPersonnel();renderMeetingSummary();}
+function saveTemplate(){const name=$("templateName").value.trim()||"Plantilla "+(readTemplates().length+1),m=current();const data={};["width","height","terrain","units","routes","zones","markers","background","backgroundOpacity"].forEach(k=>data[k]=JSON.parse(JSON.stringify(m[k])));
+ const list=readTemplates();list.unshift({id:uid(),name,time:Date.now(),width:m.width,height:m.height,data});writeTemplates(list.slice(0,30));$("templateName").value="";renderTemplates();}
+function exportReport(){const m=current();const esc=x=>String(x??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const units=m.units.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(TYPES[u.type]?.label)}</td><td>${esc(colLabel(u.index%m.width)+(Math.floor(u.index/m.width)+1))}</td></tr>`).join("");
+ const orders=(m.orders||[]).map(o=>`<tr><td>${esc(o.title)}</td><td>${esc(unitById(o.unitId)?.name||"Sin asignar")}</td><td>${esc(o.objective)}</td><td>${esc(o.priority)}</td><td>${esc(o.status)}</td><td>${esc(o.notes)}</td></tr>`).join("");
+ const events=(m.events||[]).slice().sort((a,b)=>a.time-b.time).map(e=>`<li><b>${esc(new Date(e.time).toLocaleString("es-ES"))} — ${esc(e.title)}</b><br>${esc(e.description)}</li>`).join("");
+ const html=`<!doctype html><html lang="es"><meta charset="utf-8"><title>Informe GOAE - ${esc(m.name)}</title><style>body{font:14px Arial;max-width:1000px;margin:35px auto;color:#34291d}h1,h2{color:#73532e}table{border-collapse:collapse;width:100%;margin-bottom:24px}td,th{border:1px solid #c6b28f;padding:7px;text-align:left}th{background:#ead9b5}.meta{background:#f4ead5;padding:12px;border-radius:8px}</style><h1>GOAE · Informe de situación</h1><div class="meta"><b>Mapa:</b> ${esc(m.name)}<br><b>Experiencia:</b> ${esc(m.game)}<br><b>Responsable:</b> ${esc(m.officer)}<br><b>Dimensiones:</b> ${m.height} × ${m.width}<br><b>Generado:</b> ${new Date().toLocaleString("es-ES")}</div><h2>Unidades (${m.units.length})</h2><table><tr><th>Designación</th><th>Tipo</th><th>Posición</th></tr>${units}</table><h2>Órdenes (${(m.orders||[]).length})</h2><table><tr><th>Orden</th><th>Unidad</th><th>Objetivo</th><th>Prioridad</th><th>Estado</th><th>Observaciones</th></tr>${orders}</table><h2>Acontecimientos</h2><ol>${events}</ol><h2>Personal (${(m.personnel||[]).length})</h2><table><tr><th>Integrante</th><th>Función</th><th>Unidad</th></tr>${(m.personnel||[]).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.role)}</td><td>${esc(unitById(p.unitId)?.name||"Sin asignar")}</td></tr>`).join("")}</table><h2>Sectores y zonas (${m.zones.length})</h2><ul>${m.zones.map(z=>`<li>${esc(z.name||"Zona")} — ${esc(z.control||"Sin control asignado")} — ${esc(z.state||"Área")}</li>`).join("")}</ul><h2>Resumen cartográfico</h2><p>${m.routes.length} rutas · ${m.zones.length} zonas · ${m.markers.length} marcadores · ${(m.personnel||[]).length} integrantes registrados.</p></html>`;
+ const blob=new Blob([html],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(m.name||"GOAE").replace(/[^a-z0-9-_]/gi,"_")+"_informe.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportPNG(){const m=current(),cell=27,canvas=document.createElement("canvas");canvas.width=m.width*cell;canvas.height=m.height*cell;const ctx=canvas.getContext("2d");
+ const colors={clear:"#A8C77A",forest:"#347A45",mountain:"#858B91",water:"#3B91C9",urban:"#A66B4F",road:"#565F68",desert:"#E6C56F",snow:"#F1F4F6"};
+ const draw=()=>{const terrainLayer=document.querySelector('[data-layer="terrain"]')?.checked!==false,gridLayer=document.querySelector('[data-layer="grid"]')?.checked!==false,transparent=$("transparentTerrain").checked;
+  m.terrain.forEach((t,i)=>{const x=i%m.width*cell,y=Math.floor(i/m.width)*cell;if(terrainLayer&&!transparent){ctx.fillStyle=colors[t]||colors.clear;ctx.fillRect(x,y,cell,cell)}if(gridLayer){ctx.strokeStyle="#59462e55";ctx.strokeRect(x,y,cell,cell)}});
+  if(document.querySelector('[data-layer="zones"]')?.checked!==false)m.zones.forEach(z=>{ctx.globalAlpha=(z.opacity||30)/100;ctx.fillStyle=z.color||"#bd8c43";if(z.kind==="free"&&z.points?.length){ctx.beginPath();z.points.forEach((p,i)=>i?ctx.lineTo((p.x+.5)*cell,(p.y+.5)*cell):ctx.moveTo((p.x+.5)*cell,(p.y+.5)*cell));ctx.closePath();ctx.fill()}else ctx.fillRect(z.x*cell,z.y*cell,z.w*cell,z.h*cell);ctx.globalAlpha=1});
+  if(document.querySelector('[data-layer="routes"]')?.checked!==false)m.routes.forEach(r=>{const pts=[...(unitById(r.unitId)?[unitById(r.unitId).index]:[]),...r.points];if(pts.length<2)return;ctx.beginPath();pts.forEach((i,n)=>{const x=(i%m.width+.5)*cell,y=(Math.floor(i/m.width)+.5)*cell;n?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=r.color||"#a13e2d";ctx.lineWidth=r.width||4;ctx.stroke()});
+  if(document.querySelector('[data-layer="units"]')?.checked!==false)m.units.forEach(u=>{const x=(u.index%m.width+.5)*cell,y=(Math.floor(u.index/m.width)+.5)*cell;ctx.fillStyle="#f3e7cc";ctx.strokeStyle="#493522";ctx.lineWidth=2;ctx.fillRect(x-10,y-10,20,20);ctx.strokeRect(x-10,y-10,20,20);ctx.fillStyle="#493522";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(TYPES[u.type]?.symbol||"?",x,y)});
+  if(document.querySelector('[data-layer="markers"]')?.checked!==false)m.markers.forEach(a=>{const x=(a.index%m.width+.5)*cell,y=(Math.floor(a.index/m.width)+.5)*cell;ctx.fillStyle=a.color||"#a13e2d";ctx.font="bold 11px Arial";ctx.fillText("⚑ "+(a.text||""),x,y-12)});
+  canvas.toBlob(blob=>{if(!blob){alert("No se pudo generar el PNG.");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(m.name||"mapa").replace(/[^a-z0-9-_]/gi,"_")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},"image/png");};
+ if(m.background){const img=new Image();img.onload=()=>{ctx.globalAlpha=(m.backgroundOpacity||100)/100;ctx.drawImage(img,0,0,canvas.width,canvas.height);ctx.globalAlpha=1;draw()};img.onerror=draw;img.src=m.background}else draw();
+}
+
+function updateLogoPreview(){
+ const p=$("logoPreview");p.innerHTML="";
+ if(logoData){
+  const im=document.createElement("img");im.src=logoData;p.append(im);
+ }else{
+  const f=document.createElement("span");f.className="fallback";
+  f.textContent=TYPES[$("unitType").value].symbol;p.append(f);
+ }
+ const b=document.createElement("span");b.className="type-badge";
+ b.textContent=TYPES[$("unitType").value].symbol;p.append(b);
+}
+function readLogo(file){
+ if(!file)return;
+ if(file.size>1024*1024){alert("El logo supera 1 MB.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{logoData=reader.result;updateLogoPreview()};
+ reader.readAsDataURL(file);
+}
+function applyMeta(){
+ const m=current();
+ m.name=$("editName").value.trim()||"Mapa sin nombre";
+ m.game=$("editGame").value.trim();
+ m.officer=$("editOfficer").value.trim();
+ const [rows,cols]=$("mapSize").value.split("x").map(Number);
+ if(rows!==H||cols!==W){
+  if(!confirm("Cambiar tamaño del mapa. ¿Continuar?")){
+   $("mapSize").value=`${H}x${W}`;return;
+  }
+  snapshot();resizeMap(rows,cols);
+ }
+ log("Modificó los datos del mapa");save();renderAll();
+}
+function resizeMap(rows,cols){
+ rows=Math.min(224,Math.max(1,Number(rows)||28));cols=Math.min(320,Math.max(1,Number(cols)||40));
+ const m=current(),oldW=W,newTerrain=Array(rows*cols).fill("clear");
+ for(let y=0;y<Math.min(H,rows);y++){
+  for(let x=0;x<Math.min(W,cols);x++){
+   newTerrain[y*cols+x]=m.terrain[y*W+x];
+  }
+ }
+ m.units=m.units.filter(u=>Math.floor(u.index/oldW)<rows&&u.index%oldW<cols)
+  .map(u=>({...u,index:Math.floor(u.index/oldW)*cols+u.index%oldW}));
+ m.routes=m.routes.map(r=>({
+  ...r,points:r.points.filter(i=>Math.floor(i/oldW)<rows&&i%oldW<cols)
+   .map(i=>Math.floor(i/oldW)*cols+i%oldW)
+ })).filter(r=>r.points.length);
+ m.markers=m.markers.filter(x=>Math.floor(x.index/oldW)<rows&&x.index%oldW<cols)
+  .map(x=>({...x,index:Math.floor(x.index/oldW)*cols+x.index%oldW}));
+ m.terrain=newTerrain;m.width=cols;m.height=rows;W=cols;H=rows;
+}
+function clearMap(){
+ if(!confirm("¿Vaciar terreno, unidades, rutas, zonas y marcadores?"))return;
+ snapshot();const m=current();m.terrain=Array(W*H).fill("clear");
+ m.units=[];m.routes=[];m.zones=[];m.markers=[];m.orders=[];m.events=[];m.personnel=[];
+ log("Vació el mapa");renderAll();save();
+}
+function setZoom(value){
+ zoom=Math.max(.5,Math.min(2.5,value));
+ $("stage").style.transform=`scale(${zoom})`;
+ $("zoomLabel").textContent=Math.round(zoom*100)+"%";
+ $("zoomReset").textContent=Math.round(zoom*100)+"%";
+}
+function download(name,data){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportMap(){
+ download((current().name||"mapa").replace(/[^a-z0-9-_]/gi,"_")+".json",current());
+}
+function importFile(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(Array.isArray(data))maps=data.map(normalize);
+   else maps.push(normalize(data));
+   save();renderDashboard();alert("Importación completada.");
+  }catch(e){alert("El JSON no es válido.")}
+ };
+ reader.readAsText(file);
+}
+function deleteUnit(){
+ if(!selectedUnitId)return;
+ snapshot();const m=current();
+ m.units=m.units.filter(u=>u.id!==selectedUnitId);
+ m.routes=m.routes.filter(r=>r.unitId!==selectedUnitId);
+ (m.orders||[]).forEach(o=>{if(o.unitId===selectedUnitId)o.unitId=""});
+ (m.personnel||[]).forEach(p=>{if(p.unitId===selectedUnitId)p.unitId=""});
+ selectedUnitId=null;log("Eliminó una unidad");renderAll();save();
+}
+function saveVersion(){
+ const m=current(),name=$("versionName").value.trim()||"Versión "+(m.versions.length+1);
+ const copy=JSON.parse(JSON.stringify(m));delete copy.versions;delete copy.audit;
+ m.versions.unshift({id:uid(),name,time:Date.now(),data:JSON.stringify(copy)});
+ m.versions=m.versions.slice(0,20);
+ log("Guardó versión: "+name);save();renderVersions();renderAudit();
+}
+function deleteSelectedMarker(){
+ if(!selectedMarkerId)return;
+ snapshot();current().markers=current().markers.filter(x=>x.id!==selectedMarkerId);
+ selectedMarkerId=null;log("Eliminó marcador");renderAll();save();
+}
+function deleteZone(){
+ if(!current().zones.length)return;
+ snapshot();current().zones.pop();log("Eliminó una zona");renderAll();save();
+}
+function removeBackground(){
+ snapshot();current().background="";
+ log("Quitó imagen de fondo");renderAll();save();
+}
+function startMeeting(){
+ if(!document.body.classList.contains("meeting"))previousMeetingTab=currentTab;
+ setTab("meeting");
+ document.body.classList.add("meeting");
+ renderAll();
+ const startButton=$("meetingStart2");
+ if(startButton)startButton.textContent="Reunión en curso";
+ // Recalcula el tablero después de cambiar el área visible y, si procede, entrar en pantalla completa.
+ requestAnimationFrame(()=>{
+  renderBoard();renderOverlay();
+  const scroller=$("boardScroll");
+  if(scroller){scroller.scrollTop=0;scroller.scrollLeft=0;}
+ });
+ if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+  document.documentElement.requestFullscreen().catch(()=>{});
+ }
+}
+function endMeeting(){
+ document.body.classList.remove("meeting");
+ const startButton=$("meetingStart2");
+ if(startButton)startButton.textContent="⛶ Iniciar reunión";
+ setTab(previousMeetingTab||"map");
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+
+/* EVENTOS DE INTERFAZ */
+$("newMapBtn").onclick=()=>{
+ const name=prompt("Nombre del mapa:","Nuevo mapa");if(name===null)return;
+ const m=blankMap(name||"Nuevo mapa");maps.push(m);save();openMap(m.id);
+};
+$("homeBtn").onclick=home;
+$("backBtn").onclick=home;
+$("saveBtn").onclick=()=>{
+ save();$("status").textContent="Cambios guardados en este navegador.";
+};
+$("exportMapBtn").onclick=exportMap;
+$("exportAllBtn").onclick=()=>download("GOAE_biblioteca_mapas.json",maps);
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{
+ if(e.target.files[0])importFile(e.target.files[0]);
+ e.target.value="";
+};
+$("applyMetaBtn").onclick=applyMeta;
+$("clearBtn").onclick=clearMap;
+$("deleteUnitBtn").onclick=deleteUnit;
+$("placeModeBtn").onclick=()=>setTool("unit");
+$("undoBtn").onclick=undo;
+$("redoBtn").onclick=redo;
+
+document.querySelectorAll("#tools button").forEach(b=>
+ b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll("[data-tab]").forEach(b=>
+ b.onclick=()=>setTab(b.dataset.tab));
+
+$("coordToggle").onchange=renderBoard;
+$("unitType").onchange=updateLogoPreview;
+$("unitLogo").onchange=e=>readLogo(e.target.files[0]);
+
+$("startRouteBtn").onclick=()=>{
+ if(!selectedUnitId){
+  $("status").textContent="Selecciona una unidad primero en la pestaña Unidades.";
+  setTab("units");return;
+ }
+ draftRoute={unitId:selectedUnitId,points:[]};
+ setTool("route");
+ $("status").textContent="Pulsa casillas para añadir puntos y termina la ruta.";
+};
+$("finishRouteBtn").onclick=finishRoute;
+$("undoPointBtn").onclick=()=>{
+ if(draftRoute){draftRoute.points.pop();renderOverlay()}
+};
+$("deleteRouteBtn").onclick=()=>{
+ if(!selectedRouteId)return;
+ snapshot();
+ current().routes=current().routes.filter(r=>r.id!==selectedRouteId);
+ selectedRouteId=null;log("Eliminó una ruta");renderAll();save();
+};
+
+$("bgFile").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>8*1024*1024){alert("La imagen supera 8 MB.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  snapshot();
+  current().background=reader.result;
+  current().backgroundOpacity=Number($("bgOpacity").value);
+  showBackground=true;
+  log("Cambió imagen de tablero");
+  renderAll();save();
+ };
+ reader.readAsDataURL(f);
+};
+$("bgOpacity").oninput=e=>{
+ current().backgroundOpacity=Number(e.target.value);
+ $("backgroundImage").style.opacity=e.target.value/100;
+ save();
+};
+$("removeBg").onclick=removeBackground;
+$("toggleBg").onclick=()=>{
+ showBackground=!showBackground;
+ applyLayers();
+};
+
+/* Al cambiar las capas se recalcula la composición del tablero. */
+document.querySelectorAll("[data-layer]").forEach(c=>
+ c.onchange=applyLayers);
+
+/* CONTROL DE TRANSPARENCIA DEL TERRENO */
+$("transparentTerrain").onchange=()=>{
+ applyLayers();
+ save();
+};
+
+$("routeColor").oninput=renderOverlay;
+$("routeWidth").onchange=renderOverlay;
+$("routeHead").oninput=renderOverlay;
+$("saveVersionBtn").onclick=saveVersion;
+$("deleteMarkerBtn").onclick=deleteSelectedMarker;
+$("deleteZoneBtn").onclick=deleteZone;
+$("zoomIn").onclick=()=>setZoom(zoom+.1);
+$("zoomOut").onclick=()=>setZoom(zoom-.1);
+$("zoomReset").onclick=()=>setZoom(1);
+$("meetingBtn").onclick=startMeeting;
+$("meetingExit").onclick=endMeeting;
+$("meetingExitPanel").onclick=endMeeting;
+$("addOrderBtn").onclick=addOrder;$("addEventBtn").onclick=addEvent;$("addPersonBtn").onclick=addPerson;
+$("saveTemplateBtn").onclick=saveTemplate;$("reportBtn").onclick=exportReport;$("exportPngBtn").onclick=exportPNG;
+$("meetingStart2").onclick=startMeeting;$("meetingQuickSave").onclick=()=>{save();alert("Cambios guardados.")};
+$("meetingOrders").onclick=()=>{endMeeting();setTab("orders")};$("meetingEvents").onclick=()=>{endMeeting();setTab("events")};
+
+window.addEventListener("beforeunload",save);
+load();
+</script>
+</body>
+</html>
